@@ -1,0 +1,53 @@
+name: Link check
+
+# Checks every link in the built site: bot homepages, Grok share links,
+# integration URLs, and internal links. Runs on catalog changes and once a
+# week. 403/429 responses are accepted because several provider sites block
+# automated checks.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "bots/**"
+      - "README.md"
+      - "public/**"
+  schedule:
+    - cron: "0 7 * * 1"
+
+jobs:
+  lychee:
+    name: Check links in the built site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Check links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress
+            --accept 200,204,206,301,302,303,307,308,403,429
+            --exclude 'http://localhost*'
+            --timeout 20
+            --max-retries 2
+            'dist/**/*.html'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

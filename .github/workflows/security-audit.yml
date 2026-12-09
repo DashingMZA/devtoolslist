@@ -1,0 +1,44 @@
+name: Security audit
+
+# Informational only: `pnpm audit` (verified 2026-12-09) reports 18 findings
+# (4 low, 7 moderate, 6 high, 1 critical), all in transitive dependencies of
+# astro / sharp / zod — e.g. astro RCE via AVIF image optimization
+# (critical) and sharp libvips/libheif issues (high). They are fixed upstream
+# by newer Astro releases (Dependabot PR #1, Astro 7.4.7 — do not merge
+# blindly; the site is built/tested on Astro 5.13), so this job reports them
+# instead of failing the build. Dependabot still opens pull requests for
+# fixable advisories.
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 8 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: pnpm audit
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Audit (high and above)
+        run: pnpm audit --audit-level=high
