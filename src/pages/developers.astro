@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Topbar from '../components/Topbar.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../config';
+import { CATEGORIES } from '../lib/constants';
+import { getBots } from '../lib/data';
+
+const bots = await getBots();
+const total = bots.length;
+const counts: Record<string, number> = {};
+for (const category of CATEGORIES) counts[category] = bots.filter((b) => b.category === category).length;
+
+const title = `Developers | ${SITE.wordmark}`;
+const description =
+  'Read the DevToolsList catalog as data: a public JSON index of every bot prompt, plus the Markdown files behind it.';
+---
+
+<Base title={title} description={description}>
+  <div class="shell">
+    <Sidebar counts={counts} total={total} active="developers" />
+    <div class="main">
+      <Topbar />
+      <main class="info">
+        <p class="eyebrow">Developers</p>
+        <h1>Developer hub</h1>
+        <p class="muted">
+          The directory is designed for both people and software. There is no authenticated API on this redesign — the
+          catalog is a static JSON index and a folder of Markdown files.
+        </p>
+
+        <h2>JSON index</h2>
+        <p>
+          <code>GET /bots-index.json</code> returns every listing ({total} bots) as one JSON document. Each entry has
+          <code>slug</code>, <code>name</code>, <code>category</code>, <code>excerpt</code>,
+          <code>integrations</code>, and <code>addedAt</code>. The excerpt is the first ~220 characters of the prompt,
+          or the public description when the listing has no prompt body.
+        </p>
+        <pre><code>curl {SITE.url}/bots-index.json
+
+{`{
+  "bots": [
+    {
+      "slug": "seo-improver",
+      "name": "SEO Improver",
+      "category": "Marketing",
+      "excerpt": "Run this workflow for me. Walk me through connecting GitHub, DataForSEO and Google Search Console…",
+      "integrations": ["GitHub", "DataForSEO", "Search Console"],
+      "addedAt": "2026-08-17T18:23:33.000Z"
+    }
+  ]
+}`}</code></pre>
+
+        <h2>Feeds</h2>
+        <ul>
+          <li><a href="/rss.xml">/rss.xml</a> — the 30 newest listings as RSS 2.0.</li>
+          <li><a href="/sitemap.xml">/sitemap.xml</a> — every page on the site.</li>
+        </ul>
+
+        <h2>The catalog as Markdown</h2>
+        <p>
+          Every listing is one Markdown file in <code>bots/</code> in the
+          <a href={SITE.repoUrl}>public repository</a> — frontmatter (<code>name</code>, <code>category</code>,
+          <code>added_at</code>, <code>integrations</code>, optional <code>grok_share_url</code> and
+          <code>description</code>) plus the prompt body. The full file contract is in
+          <a href={SITE.contributingUrl}>CONTRIBUTING.md</a>. To propose a listing, see the
+          <a href="/submit/">submit page</a>.
+        </p>
+
+        <h2>What is not here (yet)</h2>
+        <p>
+          The original botdirectory.ai project has an authenticated JSON API with search, filtering, pagination and a
+          submission endpoint. This redesign does not run that backend, so there is no live API here — only the static
+          index above. If an API is needed later, it should be built as its own service, not bolted onto the static
+          site.
+        </p>
+      </main>
+      <Footer />
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,26 @@
+---
+import { SITE } from '../config';
+---
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <p><strong>{SITE.wordmark}</strong> — {SITE.tagline}</p>
+      <p style="margin-top: 8px;">
+        Catalog data from <a href={SITE.sourceSiteUrl}>botdirectory.ai</a>
+        (<a href={SITE.sourceRepoUrl}>source repo</a>). Listings, prompts and
+        contributor credits belong to their original authors.
+      </p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/bots/">All bots</a>
+      <a href="/categories/">Categories</a>
+      <a href="/integrations/">Integrations</a>
+      <a href="/submit/">Submit</a>
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+      <a href="/privacy/">Privacy</a>
+      <a href={SITE.repoUrl}>GitHub</a>
+    </nav>
+  </div>
+</footer>

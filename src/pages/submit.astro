@@ -1,0 +1,94 @@
+---
+import Base from '../layouts/Base.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Topbar from '../components/Topbar.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../config';
+import { CATEGORIES } from '../lib/constants';
+import { getBots } from '../lib/data';
+
+const bots = await getBots();
+const total = bots.length;
+const counts: Record<string, number> = {};
+for (const category of CATEGORIES) counts[category] = bots.filter((b) => b.category === category).length;
+
+const title = `Submit a bot | ${SITE.wordmark}`;
+const description =
+  'Add your bot to the directory: one Markdown file with the prompt and its integrations, opened as a pull request.';
+---
+
+<Base title={title} description={description}>
+  <div class="shell">
+    <Sidebar counts={counts} total={total} />
+    <div class="main">
+      <Topbar />
+      <main class="info">
+        <p class="eyebrow">Submit</p>
+        <h1>Submit a bot</h1>
+        <p class="muted">
+          A bot is one Markdown file in the public repo. No plugin API, no review board, no form that disappears into
+          an inbox — add the file, open a pull request, and it shows up here once merged.
+        </p>
+
+        <h2>1. Add one file</h2>
+        <p>
+          Fork <a href={SITE.repoUrl}>{SITE.repoUrl}</a> and add <code>bots/&lt;slug&gt;.md</code> — the slug is the
+          name lowercased with every run of non-alphanumerics replaced by <code>-</code> (for example,
+          <code>SEO Improver</code> → <code>seo-improver</code>).
+        </p>
+        <pre><code>---
+name: SEO Improver
+category: Marketing
+added_at: "2026-08-18T12:00:00.000Z"
+contributor: elie2222
+integrations: [GitHub, DataForSEO, Search Console]
+grok_share_url: https://x.ai/bot/Y7LbP6p5EBFjfdTp69cKr
+---
+
+You improve my SEO on a schedule. Walk me
+through connecting GitHub, DataForSEO and
+Google Search Console, then every 2 weeks:
+find pages losing impressions or sitting on
+page two, rewrite titles and metadata, fix
+internal links, and open a PR I review
+before merge.</code></pre>
+
+        <h2>2. Follow the contract</h2>
+        <ul>
+          <li><strong>name</strong> — what the bot is called on the shelf.</li>
+          <li><strong>category</strong> — one of: {CATEGORIES.join(', ')}. Pick the closest fit.</li>
+          <li><strong>added_at</strong> — UTC time the listing is added, as an ISO 8601 timestamp.</li>
+          <li><strong>integrations</strong> — the tools the prompt connects, as plain names (<code>[Gmail, Notion, Stripe]</code>). Any tool name is welcome.</li>
+          <li><strong>grok_share_url</strong> (optional) — only the official shape <code>https://x.ai/bot/…</code>. We link it; we never rehost packed configs.</li>
+          <li><strong>description</strong> (optional) — a public blurb when you only have the share-page copy, not the private system prompt. Leave the body empty in that case; we label it <em>Description</em>, not <em>The prompt</em>.</li>
+        </ul>
+        <p>
+          Prefer second-person prompts that lead with <em>You…</em>. The body is the copy-paste prompt — never stuff a
+          blurb into it. Run <code>pnpm validate</code> before opening the PR; CI checks the same contract.
+        </p>
+
+        <h2>3. Open a pull request</h2>
+        <p>
+          Open the PR against <code>main</code>. Once merged, the listing is live on the next deploy.
+          Corrections to an existing listing work the same way — edit its file and open a PR.
+        </p>
+        <div class="callout">
+          <h2>Prefer not to touch git?</h2>
+          <p>
+            The original directory this catalog comes from,
+            <a href={SITE.sourceSiteUrl}>botdirectory.ai</a>, accepts submissions by tagging
+            <a href="https://x.com/botdirectoryai">@botdirectoryai</a> on X. Listings added there flow into this
+            catalog with the upstream data. For a listing that should only appear here, use the pull request above.
+          </p>
+        </div>
+
+        <p style="margin-top: 24px;">
+          <a class="btn btn-dark btn-lg" href={SITE.repoUrl}>Open a pull request ↗</a>
+          &nbsp;
+          <a class="btn btn-outline btn-lg" href={SITE.contributingUrl}>Read the contribution guide →</a>
+        </p>
+      </main>
+      <Footer />
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,56 @@
+---
+import { SITE } from '../config';
+---
+
+<header class="topbar">
+  <form class="search-box" action="/search/" method="get" role="search">
+    <span aria-hidden="true">⌕</span>
+    <input type="search" name="q" placeholder="Search bots" aria-label="Search bots" autocomplete="off" />
+    <kbd>Ctrl K</kbd>
+  </form>
+  <div class="topbar-spacer"></div>
+  <a class="topbar-link hide-sm" href="/bookmarks/">Bookmarks</a>
+  <a class="topbar-link hide-sm" href="/submit/">Advertise</a>
+  <a class="star-btn" href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">
+    <span aria-hidden="true">★</span> Star
+  </a>
+  <button type="button" class="icon-btn" id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">◐</button>
+  <button type="button" class="btn btn-outline" id="signin-btn">Sign in</button>
+  <a class="btn btn-dark" href="/submit/">Submit</a>
+</header>
+
+<script is:inline>
+  (function () {
+    var toggle = document.getElementById('theme-toggle');
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        try {
+          if (dark) {
+            document.documentElement.removeAttribute('data-theme');
+            localStorage.setItem('devtoolslist-theme', 'light');
+          } else {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            localStorage.setItem('devtoolslist-theme', 'dark');
+          }
+        } catch (e) {}
+      });
+    }
+    var signin = document.getElementById('signin-btn');
+    if (signin) {
+      signin.addEventListener('click', function () {
+        alert('Sign-in is not live yet on this redesign. Bookmarks work without an account — they are saved in your browser.');
+      });
+    }
+    // Ctrl/Cmd+K focuses the search box.
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        var input = document.querySelector('.search-box input');
+        if (input) {
+          e.preventDefault();
+          input.focus();
+        }
+      }
+    });
+  })();
+</script>

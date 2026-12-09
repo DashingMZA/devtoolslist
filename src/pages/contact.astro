@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Topbar from '../components/Topbar.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../config';
+import { CATEGORIES } from '../lib/constants';
+import { getBots } from '../lib/data';
+
+const bots = await getBots();
+const total = bots.length;
+const counts: Record<string, number> = {};
+for (const category of CATEGORIES) counts[category] = bots.filter((b) => b.category === category).length;
+
+const title = `Contact | ${SITE.wordmark}`;
+const description = 'Contact DevToolsList about listings, attribution, or the open-source project — via GitHub.';
+---
+
+<Base title={title} description={description}>
+  <div class="shell">
+    <Sidebar counts={counts} total={total} />
+    <div class="main">
+      <Topbar />
+      <main class="info">
+        <p class="eyebrow">Contact</p>
+        <h1>Contact DevToolsList</h1>
+        <p class="muted">
+          There is no contact email on this redesign — the project is run in the open on GitHub.
+        </p>
+
+        <div class="callout">
+          <h2>GitHub issues</h2>
+          <p>
+            For general questions, corrections to a listing, attribution problems, or anything about the site, open an
+            issue on the <a href={SITE.repoUrl}>{SITE.repoUrl}</a>. Link to the exact listing and explain what should
+            change. Do not post passwords, API keys, access tokens, or other secrets in an issue.
+          </p>
+        </div>
+
+        <h2>Listings and attribution</h2>
+        <p>
+          For a correction to a prompt, integration list, contributor credit, or source URL, link to the exact listing
+          and explain what should change. Because the directory is maintained in public Markdown files, non-sensitive
+          fixes can also be proposed directly as a pull request — see the <a href="/submit/">submit page</a>.
+        </p>
+
+        <h2>Upstream data</h2>
+        <p>
+          The catalog originates from <a href={SITE.sourceSiteUrl}>botdirectory.ai</a>. If your question is about a
+          listing's original source or the upstream project, the
+          <a href={SITE.sourceRepoUrl}>upstream repository</a> is the right place.
+        </p>
+      </main>
+      <Footer />
+    </div>
+  </div>
+</Base>

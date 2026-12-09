@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Topbar from '../components/Topbar.astro';
+import Footer from '../components/Footer.astro';
+import BotCard from '../components/BotCard.astro';
+import SubscribeBox from '../components/SubscribeBox.astro';
+import { SITE } from '../config';
+import { CATEGORIES } from '../lib/constants';
+import { getBots } from '../lib/data';
+import { categorySlug, collectionStructuredData } from '../lib/seo';
+
+const bots = await getBots();
+const total = bots.length;
+const counts: Record<string, number> = {};
+for (const category of CATEGORIES) counts[category] = bots.filter((b) => b.category === category).length;
+
+// Newest first (getBots already sorts newest first).
+const featured = bots.slice(0, 3);
+const latest = bots.slice(0, 24);
+
+const title = `Bot Prompts & AI Agent Directory | ${SITE.wordmark}`;
+const description =
+  'Browse ready-to-use bot prompts for Grok Bot, Rakazo, and other AI agents. Copy a workflow, connect its tools, and launch a scheduled bot in minutes.';
+const structuredData = collectionStructuredData({
+  name: 'All bot prompts',
+  url: `${SITE.url}/`,
+  description,
+  bots: latest,
+  breadcrumbs: [{ name: 'All bots', url: `${SITE.url}/` }],
+});
+---
+
+<Base title={title} description={description} structuredData={structuredData}>
+  <div class="shell">
+    <Sidebar counts={counts} total={total} active="home" />
+    <div class="main">
+      <Topbar />
+
+      <section class="hero">
+        <h1>Hand-picked bot prompts for the agents you already use</h1>
+        <p class="hero-sub">
+          {total} ready-to-copy prompts for Grok Bot, Rakazo, and every AI agent. Pick one, connect its tools, and
+          let it run on a schedule.
+        </p>
+        <SubscribeBox />
+        <div class="pills">
+          {
+            CATEGORIES.map((category) => (
+              <a class="pill" href={`/categories/${categorySlug(category)}/`}>
+                <span class="dot" aria-hidden="true" />
+                {category}
+              </a>
+            ))
+          }
+        </div>
+      </section>
+
+      <main class="content">
+        <div class="section-head">
+          <h2>Featured</h2>
+          <span class="section-sub">Newest additions</span>
+        </div>
+        <div class="card-grid">
+          {featured.map((bot) => <BotCard bot={bot} />)}
+          <a class="card" href="/submit/">
+            <span class="partner-tag">Partner</span>
+            <span class="card-top">
+              <span class="card-logo">↗</span>
+              <span class="card-name">Launch your bot here</span>
+            </span>
+            <ul class="checks">
+              <li>Added by pull request, reviewed in public</li>
+              <li>Full prompt shown on the listing</li>
+              <li>Linked from its category and integration pages</li>
+            </ul>
+            <span class="card-meta"><span class="btn btn-dark" style="width: 100%;">Submit a bot ↗</span></span>
+          </a>
+        </div>
+
+        <div class="ad-strip">
+          <div>
+            <h3>Show your bot to people setting up AI agents</h3>
+            <p>A listing is one Markdown file in the public repo — no sales call, no review board.</p>
+          </div>
+          <a class="btn btn-dark" href="/submit/">Submit a bot</a>
+        </div>
+
+        <div class="section-head">
+          <h2>Latest</h2>
+          <a href="/bots/">Browse all {total} bots →</a>
+        </div>
+        <div class="card-grid">
+          {latest.map((bot) => <BotCard bot={bot} />)}
+        </div>
+        <div style="text-align: center; margin-top: 24px;">
+          <a class="btn btn-outline btn-lg" href="/bots/">Browse all {total} bots →</a>
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import Topbar from '../../components/Topbar.astro';
+import Footer from '../../components/Footer.astro';
+import BotCard from '../../components/BotCard.astro';
+import { SITE } from '../../config';
+import { CATEGORIES, type Category } from '../../lib/constants';
+import { getBots, type Bot } from '../../lib/data';
+import { CATEGORY_PAGE_COPY, categorySlug, collectionStructuredData, listIntegrations } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const bots = await getBots();
+  const integrationHubs = listIntegrations(bots).map(({ name }) => name);
+  return CATEGORIES.map((category) => ({
+    params: { slug: categorySlug(category) },
+    props: {
+      category,
+      bots: bots.filter((bot) => bot.category === category),
+      integrationHubs,
+    },
+  }));
+}
+
+interface Props {
+  category: Category;
+  bots: Bot[];
+  integrationHubs: string[];
+}
+
+const { category, bots } = Astro.props;
+const allBots = await getBots();
+const total = allBots.length;
+const counts: Record<string, number> = {};
+for (const c of CATEGORIES) counts[c] = allBots.filter((b) => b.category === c).length;
+const copy = CATEGORY_PAGE_COPY[category];
+const pageUrl = `${SITE.url}/categories/${categorySlug(category)}/`;
+const title = `${copy.title} | ${SITE.wordmark}`;
+const structuredData = collectionStructuredData({
+  name: copy.title,
+  url: pageUrl,
+  description: copy.description,
+  bots,
+  breadcrumbs: [
+    { name: 'All bots', url: `${SITE.url}/` },
+    { name: 'Categories', url: `${SITE.url}/categories/` },
+    { name: category, url: pageUrl },
+  ],
+});
+---
+
+<Base title={title} description={copy.description} structuredData={structuredData}>
+  <div class="shell">
+    <Sidebar counts={counts} total={total} active={`category:${category}`} />
+    <div class="main">
+      <Topbar />
+      <main class="content">
+        <div class="list-head">
+          <div class="breadcrumb">
+            <a href="/">All bots</a>
+            <span>/</span>
+            <a href="/categories/">Categories</a>
+            <span>/</span>
+            <span>{category}</span>
+          </div>
+          <p class="eyebrow" style="margin-top: 12px;">{bots.length} ready-to-copy prompts</p>
+          <h1>{copy.title}</h1>
+          <p>{copy.intro}</p>
+        </div>
+        <div class="card-grid" style="margin-top: 20px;">
+          {bots.map((bot) => <BotCard bot={bot} />)}
+        </div>
+      </main>
+      <Footer />
+    </div>
+  </div>
+</Base>

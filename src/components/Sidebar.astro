@@ -1,0 +1,51 @@
+---
+import { CATEGORIES } from '../lib/constants';
+import { categorySlug } from '../lib/seo';
+import { SITE } from '../config';
+
+interface Props {
+  counts: Record<string, number>;
+  total: number;
+  active?: string;
+}
+
+const { counts, total, active } = Astro.props;
+---
+
+<aside class="sidebar" aria-label="Browse">
+  <a class="wordmark" href="/"><span class="wordmark-tile">D</span>Dev Tools List</a>
+
+  <a class:list={['side-link', { active: active === 'home' }]} href="/">Home</a>
+  <a class:list={['side-link', { active: active === 'bots' }]} href="/bots/">
+    <span>All bots</span><span class="side-count">{total}</span>
+  </a>
+
+  <div class="side-label">Categories</div>
+  {
+    CATEGORIES.map((category) => (
+      <a
+        class:list={['side-link', { active: active === `category:${category}` }]}
+        href={`/categories/${categorySlug(category)}/`}
+      >
+        <span>{category}</span>
+        <span class="side-count">{counts[category] ?? 0}</span>
+      </a>
+    ))
+  }
+
+  <div class="side-label">Discover</div>
+  <a class:list={['side-link', { active: active === 'integrations' }]} href="/integrations/">By integration</a>
+  <a class:list={['side-link', { active: active === 'bookmarks' }]} href="/bookmarks/">Bookmarks</a>
+  <a class:list={['side-link', { active: active === 'developers' }]} href="/developers/">Developers</a>
+  <a class:list={['side-link', { active: active === 'about' }]} href="/about/">About</a>
+
+  <div class="side-promo">
+    <h3>Launching a product?</h3>
+    <p>List your bot here and reach people setting up AI agents.</p>
+    <a class="btn btn-dark" href="/submit/">Submit a bot ↗</a>
+  </div>
+
+  <p class="muted" style="font-size: 12px; padding: 12px 10px 0; margin: 0;">
+    Catalog data from <a href={SITE.sourceSiteUrl}>botdirectory.ai</a>.
+  </p>
+</aside>

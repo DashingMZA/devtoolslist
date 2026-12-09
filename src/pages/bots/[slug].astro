@@ -1,0 +1,306 @@
+---
+import Base from '../../layouts/Base.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import Topbar from '../../components/Topbar.astro';
+import Footer from '../../components/Footer.astro';
+import BotCard from '../../components/BotCard.astro';
+import ToolIcon from '../../components/ToolIcon.astro';
+import { SITE } from '../../config';
+import { CATEGORIES, catStyle } from '../../lib/constants';
+import { botHasPrompt, getBots, type Bot } from '../../lib/data';
+import { botDescription, botLastModified, categorySlug, integrationSlug, listIntegrations, relatedBots } from '../../lib/seo';
+import { sourceContentName } from '../../lib/sources';
+
+export async function getStaticPaths() {
+  const bots = await getBots();
+  return bots.map((bot) => ({ params: { slug: bot.slug }, props: { bot, bots } }));
+}
+
+interface Props {
+  bot: Bot;
+  bots: Bot[];
+}
+
+const { bot, bots } = Astro.props;
+const counts: Record<string, number> = {};
+for (const category of CATEGORIES) counts[category] = bots.filter((b) => b.category === category).length;
+const total = bots.length;
+
+const cat = catStyle(bot.category);
+const primarySource = bot.sources[0];
+const integrationHubs = new Set(listIntegrations(bots).map(({ name }) => name));
+const related = relatedBots(bot, bots, 6);
+const hasPrompt = botHasPrompt(bot);
+const listingBlurb = bot.description?.trim() || '';
+/** Grok always works in Grok Bot — never show it as something to "Connect first". */
+const ALWAYS_AVAILABLE = new Set(['grok', 'grok bot', 'grok bots']);
+const connectIntegrations = bot.integrations.filter((name) => !ALWAYS_AVAILABLE.has(name.trim().toLowerCase()));
+const title = hasPrompt ? `${bot.name} Bot Prompt | ${SITE.wordmark}` : `${bot.name} Bot | ${SITE.wordmark}`;
+const description = botDescription(bot);
+const pageUrl = `${SITE.url}/bots/${bot.slug}/`;
+const categoryUrl = `${SITE.url}/categories/${categorySlug(bot.category)}/`;
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: hasPrompt ? `${bot.name} bot prompt` : `${bot.name} bot`,
+    url: pageUrl,
+    description,
+    genre: bot.category,
+    keywords: [
+      bot.category,
+      ...bot.integrations,
+      ...(hasPrompt ? ['AI bot prompt', 'Grok Bot prompt'] : ['Grok Bot', 'AI bot']),
+    ],
+    ...(bot.sources.length && { citation: bot.sources.map((source) => source.url) }),
+    ...(bot.grokShareUrl && { sameAs: bot.grokShareUrl }),
+    isAccessibleForFree: true,
+    datePublished: bot.addedAt,
+    dateModified: botLastModified(bot),
+    isPartOf: { '@type': 'WebSite', name: SITE.wordmark, url: SITE.url },
+    ...(bot.contributor && {
+      creator: {
+        '@type': 'Person',
+        name: bot.contributor,
+        url: bot.contributorUrl ?? `https://github.com/${bot.contributor}`,
+      },
+    }),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'All bots', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: bot.category, item: categoryUrl },
+      { '@type': 'ListItem', position: 3, name: bot.name, item: pageUrl },
+    ],
+  },
+];
+---
+
+<Base title={title} description={description} type="article" structuredData={structuredData}>
+  <div class="shell">
+    <Sidebar counts={counts} total={total} active={`category:${bot.category}`} />
+    <div class="main">
+      <Topbar />
+      <article class="article" data-slug={bot.slug}>
+        <div class="breadcrumb">
+          <a href="/">All bots</a>
+          <span>/</span>
+          <a href={`/categories/${categorySlug(bot.category)}/`}>{bot.category}</a>
+          <span>/</span>
+          <span>{bot.name}</span>
+        </div>
+
+        <h1>{bot.name}</h1>
+
+        <div class="badge-row">
+          <span
+            class="cat-pill"
+            style={`color: ${cat.catFg}; background: ${cat.catBg}; border-color: ${cat.catBorder};`}
+          >{bot.category}</span>
+          <span class="attribution">
+            {
+              primarySource ? (
+                <>
+                  Based on <a href={primarySource.url}>this {sourceContentName(primarySource.kind)}</a>
+                  {bot.contributor && (
+                    <>
+                      {' by '}
+                      <a href={bot.contributorUrl ?? (primarySource.kind === 'x' ? `https://x.com/${bot.contributor}` : `https://github.com/${bot.contributor}`)}>@{bot.contributor}</a>
+                    </>
+                  )}
+                </>
+              ) : (
+                bot.contributor && (
+                  <>
+                    Contributed by{' '}
+                    <a href={bot.contributorUrl ?? `https://github.com/${bot.contributor}`}>@{bot.contributor}</a>
+                  </>
+                )
+              )
+            }
+            {bot.scoutedBy && (
+              <>
+                {(bot.contributor || primarySource) ? ' · ' : ''}
+                scouted by <a href={`https://x.com/${bot.scoutedBy}`}>@{bot.scoutedBy}</a>
+              </>
+            )}
+            {(bot.contributor || primarySource || bot.scoutedBy) && ' · '}
+            <a href={`${SITE.repoUrl}/blob/main/bots/${bot.slug}.md`}>View source</a>
+          </span>
+          <span style="margin-left: auto;">
+            <button type="button" class="btn btn-outline" id="bookmark-btn" data-slug={bot.slug}>☆ Bookmark</button>
+          </span>
+        </div>
+
+        {
+          hasPrompt ? (
+            <section class="prompt-section">
+              <div class="prompt-head">
+                <h2 class="section-title">The prompt</h2>
+                <div class="prompt-actions">
+                  {
+                    bot.url && (
+                      <a href={bot.url} class="btn btn-outline" target="_blank" rel="noopener noreferrer">
+                        Visit site ↗
+                      </a>
+                    )
+                  }
+                  {
+                    bot.grokShareUrl && (
+                      <a href={bot.grokShareUrl} class="btn btn-dark" target="_blank" rel="noopener noreferrer">
+                        Add to Grok Bot
+                      </a>
+                    )
+                  }
+                  <button type="button" class="btn btn-dark" id="copy-btn" data-copied-label="Copied ✓">Copy prompt</button>
+                </div>
+              </div>
+              {listingBlurb && <p class="listing-description">{listingBlurb}</p>}
+              <div class="prompt-block" id="prompt-block">{bot.prompt}</div>
+            </section>
+          ) : (
+            <section class="prompt-section">
+              <div class="prompt-head">
+                <h2 class="section-title">Description</h2>
+                <div class="prompt-actions">
+                  {
+                    bot.url && (
+                      <a href={bot.url} class="btn btn-outline" target="_blank" rel="noopener noreferrer">
+                        Visit site ↗
+                      </a>
+                    )
+                  }
+                  {
+                    bot.grokShareUrl && (
+                      <a href={bot.grokShareUrl} class="btn btn-dark" target="_blank" rel="noopener noreferrer">
+                        Add to Grok Bot
+                      </a>
+                    )
+                  }
+                </div>
+              </div>
+              <div class="prompt-block">{listingBlurb}</div>
+            </section>
+          )
+        }
+
+        {
+          connectIntegrations.length > 0 && (
+            <section class="prompt-section">
+              <h2 class="section-title">Connect first</h2>
+              <div class="connect-chips">
+                {
+                  connectIntegrations.map((t) => (
+                    integrationHubs.has(t) ? (
+                      <a href={`/integrations/${integrationSlug(t)}/`} class="connect-chip"><ToolIcon name={t} size={18} />{t}</a>
+                    ) : (
+                      <span class="connect-chip"><ToolIcon name={t} size={18} />{t}</span>
+                    )
+                  ))
+                }
+              </div>
+              <p class="section-note">
+                {hasPrompt
+                  ? 'The prompt asks for these as it goes — however you normally connect them works.'
+                  : 'Connect these after you add the official share link — however you normally connect them works.'}
+              </p>
+            </section>
+          )
+        }
+
+        <section class="prompt-section">
+          <h2 class="section-title">{hasPrompt ? 'How to use this prompt' : 'How to use this bot'}</h2>
+          <ol class="setup-steps">
+            {
+              hasPrompt ? (
+                <>
+                  <li><strong>Copy the full prompt.</strong> Keep the instructions together so the agent sees the workflow, tools, and guardrails.</li>
+                  <li><strong>Paste it into your agent.</strong> Answer the setup questions{connectIntegrations.length > 0 ? ` and connect ${connectIntegrations.length === 1 ? 'the required tool' : 'the required tools'} when asked` : ''}.</li>
+                  <li><strong>Review the first run.</strong> Confirm the output and approval rules before saving it for on-demand or scheduled use.</li>
+                </>
+              ) : (
+                <>
+                  <li><strong>Open the official share link.</strong> Use Add to Grok Bot — we only link the creator's x.ai share URL.</li>
+                  <li><strong>Add it to your account.</strong> Preview on x.ai, then add a copy to your Grok Bot workspace.</li>
+                  <li><strong>{connectIntegrations.length > 0 ? 'Connect tools and review.' : 'Review the first run.'}</strong> {connectIntegrations.length > 0 ? `Wire up ${connectIntegrations.length === 1 ? 'the required tool' : 'the required tools'} and confirm behavior` : 'Confirm behavior'} before trusting scheduled or consequential actions.</li>
+                </>
+              )
+            }
+          </ol>
+        </section>
+
+        {
+          bot.sources.length > 0 && (
+            <section class="prompt-section">
+              <h2 class="section-title">Original {bot.sources.length === 1 ? 'source' : 'sources'}</h2>
+              <ul class="source-list">
+                {
+                  bot.sources.map((source) => (
+                    <li>
+                      <a href={source.url} target="_blank" rel="noopener noreferrer">
+                        {sourceContentName(source.kind)} — {source.url}
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          related.length > 0 && (
+            <section class="prompt-section">
+              <h2 class="section-title">Related bot prompts</h2>
+              <div class="related-grid">
+                {related.map((x) => <BotCard bot={x} />)}
+              </div>
+            </section>
+          )
+        }
+
+        <p class="more-in-category">
+          Browse all <a href={`/categories/${categorySlug(bot.category)}/`}>{bot.category.toLowerCase()} bot prompts</a>.
+        </p>
+      </article>
+      <Footer />
+    </div>
+  </div>
+</Base>
+
+<script>
+  // Copy prompt (clipboard only — no backend) and local bookmark toggle.
+  const promptBlock = document.getElementById('prompt-block');
+  const copyBtn = document.getElementById('copy-btn');
+  if (copyBtn && promptBlock) {
+    copyBtn.addEventListener('click', () => {
+      const text = promptBlock.textContent ?? '';
+      if (navigator.clipboard && text) navigator.clipboard.writeText(text).catch(() => {});
+      copyBtn.textContent = copyBtn.dataset.copiedLabel || 'Copied';
+      window.setTimeout(() => { copyBtn.textContent = 'Copy prompt'; }, 2000);
+    });
+  }
+
+  const bookmarkBtn = document.getElementById('bookmark-btn');
+  const KEY = 'devtoolslist-bookmarks';
+  const readBookmarks = (): string[] => {
+    try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; }
+  };
+  const paintBookmark = () => {
+    if (!bookmarkBtn) return;
+    const saved = readBookmarks().includes(bookmarkBtn.dataset.slug || '');
+    bookmarkBtn.textContent = saved ? '★ Bookmarked' : '☆ Bookmark';
+  };
+  if (bookmarkBtn) {
+    paintBookmark();
+    bookmarkBtn.addEventListener('click', () => {
+      const slug = bookmarkBtn.dataset.slug || '';
+      let list = readBookmarks();
+      list = list.includes(slug) ? list.filter((s) => s !== slug) : [...list, slug];
+      try { localStorage.setItem(KEY, JSON.stringify(list)); } catch {}
+      paintBookmark();
+    });
+  }
+</script>

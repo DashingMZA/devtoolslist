@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Topbar from '../components/Topbar.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../config';
+import { CATEGORIES } from '../lib/constants';
+import { getBots } from '../lib/data';
+
+const bots = await getBots();
+const total = bots.length;
+const counts: Record<string, number> = {};
+for (const category of CATEGORIES) counts[category] = bots.filter((b) => b.category === category).length;
+---
+
+<Base title={`Page not found | ${SITE.wordmark}`} description="This page does not exist on DevToolsList." robots="noindex, follow">
+  <div class="shell">
+    <Sidebar counts={counts} total={total} />
+    <div class="main">
+      <Topbar />
+      <main class="content">
+        <div class="empty-state">
+          <p class="eyebrow">404</p>
+          <h2>No bot for that URL.</h2>
+          <p>The page you asked for does not exist — it may have moved, or the slug may be mistyped.</p>
+          <p>
+            <a class="btn btn-dark" href="/">Back home</a>
+            &nbsp;
+            <a class="btn btn-outline" href="/bots/">Browse all bots</a>
+          </p>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  </div>
+</Base>

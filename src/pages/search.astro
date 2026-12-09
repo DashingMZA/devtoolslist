@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Topbar from '../components/Topbar.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../config';
+import { CATEGORIES } from '../lib/constants';
+import { getBots } from '../lib/data';
+
+const bots = await getBots();
+const total = bots.length;
+const counts: Record<string, number> = {};
+for (const category of CATEGORIES) counts[category] = bots.filter((b) => b.category === category).length;
+const q = Astro.url.searchParams.get('q') ?? '';
+
+const title = q ? `Search: ${q} | ${SITE.wordmark}` : `Search | ${SITE.wordmark}`;
+const description = 'Search every bot prompt by name, category, integration, or keyword.';
+---
+
+<Base title={title} description={description} robots="noindex, follow">
+  <div class="shell">
+    <Sidebar counts={counts} total={total} />
+    <div class="main">
+      <Topbar />
+      <main class="content">
+        <div class="list-head">
+          <p class="eyebrow">Search</p>
+          <h1>{q ? `Results for “${q}”` : 'Search all bots'}</h1>
+          <p>Search across {total} prompts by name, category, integration, or any word in the prompt.</p>
+        </div>
+
+        <form class="subscribe-row" style="justify-content: flex-start;" action="/search/" method="get" role="search">
+          <input
+            type="search"
+            name="q"
+            value={q}
+            placeholder="Try “seo”, “gmail”, “inbox”…"
+            aria-label="Search bots"
+            style="width: 420px; max-width: 80vw; border: 1px solid var(--border-strong); border-radius: 10px; padding: 11px 14px; background: var(--surface); color: var(--text); font-size: 15px;"
+          />
+          <button type="submit" class="btn btn-dark btn-lg">Search</button>
+        </form>
+
+        <p class="section-sub" id="search-status" style="margin-top: 16px;"></p>
+        <div class="card-grid search-results" id="search-results"></div>
+        <div class="empty-state" id="search-empty" hidden>
+          <h2>No bot for that yet.</h2>
+          <p>
+            Try a different word — or <a href="/submit/">submit the prompt</a> yourself. A bot is one Markdown file
+            and a pull request.
+          </p>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  </div>
+</Base>
+
+<script>
+  // Client-side search over the static index — no server, no tracking.
+  interface IndexBot {
+    slug: string;
+    name: string;
+    category: string;
+    excerpt: string;
+    integrations: string[];
+    addedAt: string;
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const q = (params.get('q') || '').trim().toLowerCase();
+  const grid = document.getElementById('search-results');
+  const empty = document.getElementById('search-empty');
+  const status = document.getElementById('search-status');
+
+  function card(bot: IndexBot): string {
+    const tools = bot.integrations.slice(0, 3).join(' · ');
+    return (
+      '<a class="card" href="/bots/' + bot.slug + '/">' +
+      '<span class="card-top"><span class="card-logo">' + bot.name.slice(0, 1) + '</span>' +
+      '<span class="card-name">' + bot.name + '</span></span>' +
+      '<p class="card-desc">' + bot.excerpt + '</p>' +
+      '<span class="card-meta"><span class="cat-pill">' + bot.category + '</span>' +
+      '<span class="card-tools">' + tools + '</span></span></a>'
+    );
+  }
+
+  function esc(s: string): string {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  fetch('/bots-index.json')
+    .then((r) => r.json())
+    .then((data: { bots: IndexBot[] }) => {
+      const bots = data.bots || [];
+      if (!q) {
+        if (status) status.textContent = 'Type a word above to search ' + bots.length + ' prompts.';
+        return;
+      }
+      const hits = bots
+        .filter((b) => (b.name + ' ' + b.category + ' ' + b.integrations.join(' ') + ' ' + b.excerpt).toLowerCase().includes(q))
+        .slice(0, 60);
+      if (status) status.textContent = hits.length + ' result' + (hits.length === 1 ? '' : 's') + (hits.length === 60 ? ' (first 60)' : '') + '.';
+      if (grid) grid.innerHTML = hits.map((b) => card({ ...b, excerpt: esc(b.excerpt), name: esc(b.name) })).join('');
+      if (empty) empty.hidden = hits.length > 0;
+    })
+    .catch(() => {
+      if (status) status.textContent = 'The search index could not be loaded. Please try again.';
+    });
+</script>

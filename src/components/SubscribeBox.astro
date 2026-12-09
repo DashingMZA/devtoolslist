@@ -1,0 +1,26 @@
+---
+/**
+ * Newsletter box (hero). There is no newsletter backend on this redesign yet,
+ * so the form is an honest placeholder: it confirms locally and says so.
+ */
+---
+
+<form class="subscribe-row" id="subscribe-form">
+  <input type="email" name="email" placeholder="Your email" required aria-label="Your email" />
+  <button type="submit" class="btn btn-dark btn-lg">Subscribe</button>
+</form>
+<p class="subscribe-note">New bot prompts in your inbox every two weeks.</p>
+<p class="subscribe-msg" id="subscribe-msg" role="status"></p>
+
+<script is:inline>
+  (function () {
+    var form = document.getElementById('subscribe-form');
+    var msg = document.getElementById('subscribe-msg');
+    if (!form || !msg) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      msg.textContent = 'Thanks — the newsletter is not wired up yet on this redesign, so nothing was sent. Check back soon.';
+      form.reset();
+    });
+  })();
+</script>

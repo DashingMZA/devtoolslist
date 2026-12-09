@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Topbar from '../components/Topbar.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../config';
+import { CATEGORIES } from '../lib/constants';
+import { getBots } from '../lib/data';
+
+const bots = await getBots();
+const total = bots.length;
+const counts: Record<string, number> = {};
+for (const category of CATEGORIES) counts[category] = bots.filter((b) => b.category === category).length;
+
+const title = `Privacy | ${SITE.wordmark}`;
+const description =
+  'How DevToolsList handles data: no accounts, no analytics, no newsletter backend. Bookmarks and theme live in your browser only.';
+---
+
+<Base title={title} description={description}>
+  <div class="shell">
+    <Sidebar counts={counts} total={total} />
+    <div class="main">
+      <Topbar />
+      <main class="info">
+        <p class="eyebrow">Privacy</p>
+        <h1>Privacy</h1>
+        <p class="muted">Last updated: 9 December 2026</p>
+
+        <h2>Scope</h2>
+        <p>
+          This page describes data handled by {SITE.wordmark}. The directory is a static site: most of it can be
+          browsed without an account, and there is no account system. Different data is involved when someone
+          contributes through GitHub — that is governed by GitHub's own privacy policy, not this page.
+        </p>
+
+        <h2>Analytics and tracking</h2>
+        <p>
+          There is no analytics, no tracking pixel, and no third-party script on this site. Page views are not
+          recorded by us. Outbound links go directly to their destinations.
+        </p>
+
+        <h2>Stored in your browser only</h2>
+        <p>
+          Two things are kept in your browser's local storage and never sent anywhere: your light/dark theme choice
+          and your bookmarks. Clearing site data in the browser removes both.
+        </p>
+
+        <h2>Newsletter</h2>
+        <p>
+          The subscribe box on the home page is not wired to any backend on this redesign — submitting it sends
+          nothing anywhere and stores nothing. Until a newsletter service is connected, the box says so when used.
+        </p>
+
+        <h2>Contributions</h2>
+        <p>
+          A bot submission is a pull request to the public
+          <a href={SITE.repoUrl}>GitHub repository</a>. Whatever you put in the file — name, prompt, contributor
+          handle, links — becomes public as part of the directory. Do not include passwords, API keys, access tokens,
+          or other secrets in a submission.
+        </p>
+
+        <h2>Questions and requests</h2>
+        <p>
+          For a correction to a prompt, integration list, contributor credit, or source URL, open an issue or a pull
+          request on the <a href={SITE.repoUrl}>GitHub repository</a> — see the
+          <a href="/contact/">contact page</a>.
+        </p>
+      </main>
+      <Footer />
+    </div>
+  </div>
+</Base>

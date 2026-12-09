@@ -1,0 +1,65 @@
+---
+import Base from '../../layouts/Base.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import Topbar from '../../components/Topbar.astro';
+import Footer from '../../components/Footer.astro';
+import { SITE } from '../../config';
+import { CATEGORIES } from '../../lib/constants';
+import { getBots } from '../../lib/data';
+import { integrationSlug } from '../../lib/seo';
+
+const bots = await getBots();
+const total = bots.length;
+const counts: Record<string, number> = {};
+for (const category of CATEGORIES) counts[category] = bots.filter((b) => b.category === category).length;
+// Every integration, even one-bot ones — this page is the full index.
+// Grouped by slug: 'BotDirectory.ai' and 'botdirectory.ai' are one page.
+const bySlug = new Map<string, { names: string[]; count: number }>();
+for (const bot of bots) {
+  for (const name of bot.integrations) {
+    const slug = integrationSlug(name);
+    let group = bySlug.get(slug);
+    if (!group) {
+      group = { names: [], count: 0 };
+      bySlug.set(slug, group);
+    }
+    if (!group.names.includes(name)) group.names.push(name);
+    group.count += 1;
+  }
+}
+const integrations = [...bySlug.entries()]
+  .map(([slug, group]) => ({ slug, name: [...group.names].sort()[0], count: group.count }))
+  .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+
+const title = `Integrations | ${SITE.wordmark}`;
+const description = `Browse bot prompts by the tools they connect — ${integrations.length} integrations across ${total} prompts.`;
+---
+
+<Base title={title} description={description}>
+  <div class="shell">
+    <Sidebar counts={counts} total={total} active="integrations" />
+    <div class="main">
+      <Topbar />
+      <main class="content">
+        <div class="list-head">
+          <p class="eyebrow">Browse</p>
+          <h1>By integration</h1>
+          <p>
+            {integrations.length} tools appear across {total} prompts. Pick one to see every bot that connects to it.
+          </p>
+        </div>
+        <div class="card-grid" style="margin-top: 20px;">
+          {
+            integrations.map(({ name, slug, count }) => (
+              <a class="card" href={`/integrations/${slug}/`} style="flex-direction: row; align-items: center; justify-content: space-between; gap: 12px;">
+                <span class="card-name">{name}</span>
+                <span class="cat-pill">{count} {count === 1 ? 'bot' : 'bots'}</span>
+              </a>
+            ))
+          }
+        </div>
+      </main>
+      <Footer />
+    </div>
+  </div>
+</Base>

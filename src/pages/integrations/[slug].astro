@@ -1,0 +1,93 @@
+---
+import Base from '../../layouts/Base.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import Topbar from '../../components/Topbar.astro';
+import Footer from '../../components/Footer.astro';
+import BotCard from '../../components/BotCard.astro';
+import { SITE } from '../../config';
+import { CATEGORIES } from '../../lib/constants';
+import { getBots, type Bot } from '../../lib/data';
+import { collectionStructuredData, integrationDescription, integrationSlug } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const bots = await getBots();
+  // Group by slug: two frontmatter spellings can slugify the same
+  // ('BotDirectory.ai' vs 'botdirectory.ai') — merge those into one page.
+  const bySlug = new Map<string, { names: string[]; bots: Bot[] }>();
+  for (const bot of bots) {
+    for (const name of bot.integrations) {
+      const slug = integrationSlug(name);
+      let group = bySlug.get(slug);
+      if (!group) {
+        group = { names: [], bots: [] };
+        bySlug.set(slug, group);
+      }
+      if (!group.names.includes(name)) group.names.push(name);
+      if (!group.bots.includes(bot)) group.bots.push(bot);
+    }
+  }
+  return [...bySlug.entries()].map(([slug, group]) => ({
+    params: { slug },
+    props: {
+      names: [...group.names].sort(),
+      bots: group.bots,
+    },
+  }));
+}
+
+interface Props {
+  names: string[];
+  bots: Bot[];
+}
+
+const { names, bots } = Astro.props;
+const allBots = await getBots();
+const total = allBots.length;
+const counts: Record<string, number> = {};
+for (const c of CATEGORIES) counts[c] = allBots.filter((b) => b.category === c).length;
+const name = names.join(' / ');
+const description =
+  names.length > 1
+    ? `Browse ${bots.length} ready-to-copy bot prompts that use ${names.join(' or ')}. Compare workflows, required tools, and full setup instructions.`
+    : integrationDescription(name, bots.length);
+const pageUrl = `${SITE.url}/integrations/${integrationSlug(names[0])}/`;
+const title = `${name} Bot Prompts | ${SITE.wordmark}`;
+const structuredData = collectionStructuredData({
+  name: title,
+  url: pageUrl,
+  description,
+  bots,
+  breadcrumbs: [
+    { name: 'All bots', url: `${SITE.url}/` },
+    { name: 'Integrations', url: `${SITE.url}/integrations/` },
+    { name, url: pageUrl },
+  ],
+});
+---
+
+<Base title={title} description={description} structuredData={structuredData}>
+  <div class="shell">
+    <Sidebar counts={counts} total={total} active="integrations" />
+    <div class="main">
+      <Topbar />
+      <main class="content">
+        <div class="list-head">
+          <div class="breadcrumb">
+            <a href="/">All bots</a>
+            <span>/</span>
+            <a href="/integrations/">Integrations</a>
+            <span>/</span>
+            <span>{name}</span>
+          </div>
+          <p class="eyebrow" style="margin-top: 12px;">{bots.length} {bots.length === 1 ? 'bot' : 'bots'}</p>
+          <h1>{name} bot prompts</h1>
+          <p>{description}</p>
+        </div>
+        <div class="card-grid" style="margin-top: 20px;">
+          {bots.map((bot) => <BotCard bot={bot} />)}
+        </div>
+      </main>
+      <Footer />
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,118 @@
+---
+import Base from '../../layouts/Base.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import Topbar from '../../components/Topbar.astro';
+import Footer from '../../components/Footer.astro';
+import BotCard from '../../components/BotCard.astro';
+import { SITE } from '../../config';
+import { CATEGORIES } from '../../lib/constants';
+import { getBots, type Bot } from '../../lib/data';
+import { collectionStructuredData } from '../../lib/seo';
+
+export async function getStaticPaths({ paginate }: { paginate: any }) {
+  const bots = await getBots();
+  return paginate(bots, { pageSize: 30 });
+}
+
+const { page } = Astro.props as { page: {
+  data: Bot[];
+  currentPage: number;
+  lastPage: number;
+  url: { prev?: string; next?: string };
+} };
+const bots = await getBots();
+const total = bots.length;
+const counts: Record<string, number> = {};
+for (const category of CATEGORIES) counts[category] = bots.filter((b) => b.category === category).length;
+
+const title = page.currentPage > 1
+  ? `All bots — page ${page.currentPage} | ${SITE.wordmark}`
+  : `All bots | ${SITE.wordmark}`;
+const description =
+  'Browse every ready-to-use bot prompt in the directory — newest first. Copy a workflow, connect its tools, and launch a scheduled bot.';
+const structuredData = collectionStructuredData({
+  name: title,
+  url: `${SITE.url}/bots/${page.currentPage > 1 ? `${page.currentPage}/` : ''}`,
+  description,
+  bots: page.data,
+  breadcrumbs: [
+    { name: 'All bots', url: `${SITE.url}/` },
+    { name: 'Bots', url: `${SITE.url}/bots/` },
+  ],
+});
+
+// Compact page list: 1 … current-1 current current+1 … last
+const pages: Array<number | '…'> = [];
+const pushPage = (n: number | '…') => {
+  if (!pages.includes(n)) pages.push(n);
+};
+pushPage(1);
+if (page.currentPage > 3) pushPage('…');
+for (let n = page.currentPage - 1; n <= page.currentPage + 1; n++) {
+  if (n > 1 && n < page.lastPage) pushPage(n);
+}
+if (page.currentPage < page.lastPage - 2) pushPage('…');
+pushPage(page.lastPage);
+const pageHref = (n: number) => (n === 1 ? '/bots/' : `/bots/${n}/`);
+---
+
+<Base title={title} description={description} structuredData={structuredData}>
+  <div class="shell">
+    <Sidebar counts={counts} total={total} active="bots" />
+    <div class="main">
+      <Topbar />
+      <main class="content">
+        <div class="list-head">
+          <p class="eyebrow">Directory</p>
+          <h1>All bots</h1>
+          <p>
+            {total} ready-to-copy prompts, newest first. Every listing names the integrations it needs and shows the
+            full prompt — copy one, answer the setup questions, and let it run.
+          </p>
+        </div>
+
+        <div class="toolbar">
+          <a class="pill" href="/bots/">Newest</a>
+          <a class="pill" href="/categories/">By category</a>
+          <a class="pill" href="/integrations/">By integration</a>
+          <span class="count">
+            Page {page.currentPage} of {page.lastPage} · showing {page.data.length} of {total} bots
+          </span>
+        </div>
+
+        <div class="card-grid">
+          {page.data.map((bot) => <BotCard bot={bot} />)}
+        </div>
+
+        <nav class="pagination" aria-label="Pages">
+          {
+            page.url.prev ? (
+              <a class="page-btn" href={page.url.prev}>← Prev</a>
+            ) : (
+              <span class="page-btn disabled">← Prev</span>
+            )
+          }
+          {
+            pages.map((n) =>
+              n === '…' ? (
+                <span class="page-ellipsis">…</span>
+              ) : (
+                <a class:list={['page-btn', { current: n === page.currentPage }]} href={pageHref(n)}>
+                  {n}
+                </a>
+              )
+            )
+          }
+          {
+            page.url.next ? (
+              <a class="page-btn" href={page.url.next}>Next →</a>
+            ) : (
+              <span class="page-btn disabled">Next →</span>
+            )
+          }
+        </nav>
+      </main>
+      <Footer />
+    </div>
+  </div>
+</Base>

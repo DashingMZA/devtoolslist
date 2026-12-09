@@ -1,0 +1,25 @@
+---
+import ToolIcon from './ToolIcon.astro';
+import { botListingText, type Bot } from '../lib/data';
+import { promptExcerpt } from '../lib/text';
+
+interface Props {
+  bot: Bot;
+}
+
+const { bot } = Astro.props;
+const excerpt = promptExcerpt(botListingText(bot), 180);
+const firstTool = bot.integrations[0];
+---
+
+<a class="card" href={`/bots/${bot.slug}/`}>
+  <span class="card-top">
+    <span class="card-logo">{firstTool ? <ToolIcon name={firstTool} size={22} /> : bot.name.slice(0, 1)}</span>
+    <span class="card-name">{bot.name}</span>
+  </span>
+  <p class="card-desc">{excerpt}</p>
+  <span class="card-meta">
+    <span class="cat-pill">{bot.category}</span>
+    <span class="card-tools">{bot.integrations.slice(0, 3).join(' · ')}</span>
+  </span>
+</a>

@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import Topbar from '../../components/Topbar.astro';
+import Footer from '../../components/Footer.astro';
+import { SITE } from '../../config';
+import { CATEGORIES } from '../../lib/constants';
+import { getBots } from '../../lib/data';
+import { CATEGORY_PAGE_COPY, categorySlug } from '../../lib/seo';
+
+const bots = await getBots();
+const total = bots.length;
+const counts: Record<string, number> = {};
+for (const category of CATEGORIES) counts[category] = bots.filter((b) => b.category === category).length;
+
+const title = `Categories | ${SITE.wordmark}`;
+const description = 'Browse bot prompts by category — Productivity, Sales, Marketing, Ops, Success, and Personal.';
+---
+
+<Base title={title} description={description}>
+  <div class="shell">
+    <Sidebar counts={counts} total={total} />
+    <div class="main">
+      <Topbar />
+      <main class="content">
+        <div class="list-head">
+          <p class="eyebrow">Browse</p>
+          <h1>Categories</h1>
+          <p>Every prompt belongs to one of six curated categories. Pick the closest fit for the work you want a bot to do.</p>
+        </div>
+        <div class="card-grid" style="margin-top: 20px;">
+          {
+            CATEGORIES.map((category) => (
+              <a class="card" href={`/categories/${categorySlug(category)}/`}>
+                <span class="card-top">
+                  <span class="card-name">{category}</span>
+                </span>
+                <p class="card-desc">{CATEGORY_PAGE_COPY[category].intro}</p>
+                <span class="card-meta">
+                  <span class="cat-pill">{counts[category]} bots</span>
+                </span>
+              </a>
+            ))
+          }
+        </div>
+      </main>
+      <Footer />
+    </div>
+  </div>
+</Base>
