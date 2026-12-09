@@ -1,0 +1,52 @@
+name: Bug report
+description: Report something broken on DevToolsList
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. The site has no live domain yet — please check
+        the problem in a local build (`pnpm build` + `pnpm preview`) or on
+        the deployed site, and say which one you used.
+  - type: input
+    id: page
+    attributes:
+      label: Page URL
+      description: The page where the bug happens.
+      placeholder: https://devtoolslist.bond/bots/seo-improver
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What did you click or type before it broke?
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: false
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      description: e.g. Chrome 143 on Windows 11, or Safari on iPhone.
+      placeholder: Chrome on Windows
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I checked a built copy of the site, not just the source files
+          required: true

@@ -1,0 +1,35 @@
+name: Outdated info
+description: Report a bot prompt, link, or integration that is no longer correct
+title: "[Outdated]: "
+labels: ["outdated-info"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Bot page URL
+      description: The directory page with the wrong information.
+      placeholder: https://devtoolslist.bond/bots/seo-improver
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong?
+      description: Quote the incorrect text if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What is correct now?
+      description: The current prompt, link, or integration.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Official page proving the change.
+      placeholder: https://example.com/docs
+    validations:
+      required: true

@@ -1,0 +1,69 @@
+name: New bot
+description: Propose a bot to add to the directory
+title: "[New bot]: "
+labels: ["new-resource"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A bot is one Markdown file in `bots/` — see CONTRIBUTING.md for the
+        full contract. Every submission is reviewed by hand.
+  - type: input
+    id: name
+    attributes:
+      label: Bot name
+      placeholder: SEO Improver
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Productivity
+        - Sales
+        - Marketing
+        - Ops
+        - Success
+        - Personal
+    validations:
+      required: true
+  - type: input
+    id: integrations
+    attributes:
+      label: Integrations
+      description: The tools the prompt connects, e.g. Gmail, Notion, Stripe.
+      placeholder: GitHub, DataForSEO, Search Console
+    validations:
+      required: false
+  - type: input
+    id: grok_share_url
+    attributes:
+      label: Grok Bot share URL
+      description: Official Add to Grok Bot link on x.ai, if you have one.
+      placeholder: https://x.ai/bot/...
+    validations:
+      required: false
+  - type: textarea
+    id: prompt
+    attributes:
+      label: Prompt or description
+      description: The system prompt (second person, starting with "You…"), or the public description if the private prompt is not shared.
+      placeholder: You improve my SEO on a schedule. Walk me through connecting...
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it worth listing?
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: The prompt is my own work, or I have permission to share it
+          required: true
+        - label: I read the bot file contract in CONTRIBUTING.md
+          required: true

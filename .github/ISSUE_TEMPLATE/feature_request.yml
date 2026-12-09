@@ -1,0 +1,40 @@
+name: Feature request
+description: Suggest an improvement to the directory or the site
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should change?
+      description: Describe the improvement in one or two sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it help?
+      description: Who benefits, and what problem does it solve?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+      description: Any other way to solve the same problem?
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the site does this touch?
+      options:
+        - Directory / listings
+        - Bot detail pages
+        - Search
+        - Submit
+        - Design
+        - Something else
+    validations:
+      required: false

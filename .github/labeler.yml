@@ -1,0 +1,28 @@
+# Labels are applied to pull requests based on the files they change.
+# Missing labels are created automatically by the label workflow.
+data:
+  - bots/**/*
+  - data/**/*
+design:
+  - src/components/**/*
+  - src/styles/**/*
+  - src/layouts/**/*
+content:
+  - src/pages/bots/**/*
+  - src/pages/categories/**/*
+  - src/pages/integrations/**/*
+  - src/pages/index.astro
+  - src/pages/search.astro
+  - src/pages/about.astro
+  - src/pages/submit.astro
+  - src/pages/bookmarks.astro
+docs:
+  - README.md
+  - CONTRIBUTING.md
+ci:
+  - .github/workflows/**/*
+  - .github/dependabot.yml
+  - .github/labeler.yml
+dependencies:
+  - package.json
+  - pnpm-lock.yaml
