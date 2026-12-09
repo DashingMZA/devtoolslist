@@ -1,0 +1,27 @@
+{
+  "dependencies": {
+    "astro": "^5.13.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "yaml": "^2.7.0",
+    "zod": "^3.24.1"
+  },
+  "name": "devtoolslist",
+  "packageManager": "pnpm@9.15.0",
+  "private": true,
+  "scripts": {
+    "build": "astro build",
+    "check": "astro check",
+    "dev": "astro dev",
+    "preview": "astro preview",
+    "validate": "tsx scripts/validate-bots.ts",
+    "icons": "tsx scripts/fetch-icons.ts",
+    "icons:sync": "tsx scripts/fetch-icons.ts --sync"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}
