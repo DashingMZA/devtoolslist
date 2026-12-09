@@ -1,18 +1,32 @@
 {
-  "dependencies": {
-    "astro": "^5.13.2"
-  },
-  "devDependencies": {
-    "@astrojs/check": "^0.9.4",
-    "@types/node": "^26.6.11",
-    "tsx": "^4.19.2",
-    "typescript": "^5.7.3",
-    "yaml": "^2.7.0",
-    "zod": "^3.24.1"
-  },
   "name": "devtoolslist",
-  "packageManager": "pnpm@9.15.0",
+  "version": "0.1.0",
+  "description": "DevToolsList — 929 Grok bots and developer tools across 6 categories, with prompts, integrations and search.",
+  "keywords": [
+    "devtoolslist",
+    "developer-resources",
+    "developer-tools",
+    "devtools",
+    "ai-tools-directory",
+    "ai-tools-list",
+    "ai-tools-list"
+  ],
+  "homepage": "https://github.com/DashingMZA/devtoolslist#readme",
+  "bugs": {
+    "url": "https://github.com/DashingMZA/devtoolslist/issues"
+  },
+  "author": "Muhammad Zaheer Ahmad",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DashingMZA/devtoolslist.git"
+  },
+  "license": "MIT",
   "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "build": "astro build",
     "check": "astro check",
@@ -22,6 +36,18 @@
     "icons": "tsx scripts/fetch-icons.ts",
     "icons:sync": "tsx scripts/fetch-icons.ts --sync"
   },
-  "type": "module",
-  "version": "0.1.0"
+  "dependencies": {
+    "astro": "7.4.14",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.11",
+    "tsx": "^4.23.15",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "yaml": "^2.9.1",
+    "wrangler": "^4.172.1"
+  }
 }
