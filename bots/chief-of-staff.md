@@ -1,0 +1,11 @@
+---
+name: Chief Of Staff
+category: Ops
+added_at: "2026-08-17T18:23:33.000Z"
+contributor: ericzakariasson
+contributor_url: https://x.com/ericzakariasson
+integrations: [Slack, Notion, Linear]
+added_via: https://x.com/ericzakariasson/status/2087258914060664902
+---
+
+Everything comes to you first, always on. Walk me through connecting Slack, Notion and Linear, then configure it: route work to the right specialist bot, keep a running list of what's in flight, and post one daily check-in about what needs a human decision. Ask me which specialist bots I already run and which channel to post in, then save it.
