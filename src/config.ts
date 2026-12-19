@@ -5,8 +5,7 @@
  * republished here under its open-source license.
  */
 
-export const SITE_URL = 'https://devtoolslist.bond';
-// TODO(user): change SITE_URL to the real live domain before first deploy.
+export const SITE_URL = 'https://devtoolslist.cyou';
 
 export const SITE = {
   /** Wordmark shown in the sidebar, footer and `<title>` suffix. */

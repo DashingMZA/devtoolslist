@@ -14,7 +14,7 @@ body:
     attributes:
       label: Page URL
       description: The page where the bug happens.
-      placeholder: https://devtoolslist.bond/bots/seo-improver
+      placeholder: https://devtoolslist.cyou/bots/seo-improver
     validations:
       required: true
   - type: textarea

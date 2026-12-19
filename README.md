@@ -80,9 +80,8 @@ pnpm build      # static output in dist/
 - **No backend.** There is no newsletter service, no sign-in, and no copy
   counter on this redesign. The subscribe box says so when used; Sign in is a
   placeholder; bookmarks and the theme choice live in the browser only.
-- **Site URL.** `src/config.ts` sets `SITE_URL` to `https://devtoolslist.bond`
-  as a placeholder — change it to the real live domain before the first
-  deploy, or the sitemap/canonical URLs will point at the placeholder.
+- **Site URL.** `src/config.ts` sets `SITE_URL` to `https://devtoolslist.cyou`
+  — the live domain. Sitemap and canonical URLs are built from it.
 - **Deploy.** This repo is a static Astro site: `pnpm build`, then serve
   `dist/` from any static host (Vercel, Cloudflare Pages, Netlify, GitHub
   Pages). No worker, no environment variables.

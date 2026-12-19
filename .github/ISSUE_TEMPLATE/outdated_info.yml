@@ -8,7 +8,7 @@ body:
     attributes:
       label: Bot page URL
       description: The directory page with the wrong information.
-      placeholder: https://devtoolslist.bond/bots/seo-improver
+      placeholder: https://devtoolslist.cyou/bots/seo-improver
     validations:
       required: true
   - type: textarea
